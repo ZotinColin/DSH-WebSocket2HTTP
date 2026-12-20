@@ -9,8 +9,8 @@ WebSocket-to-HTTP long polling for the native DeepSeek Harness Web GUI. One poll
 | 显示名称 | WebSocket 转 HTTP |
 | 插件 ID／组件 ID | `dsh-websocket2http` |
 | 作者 | [ZotinColin／wlyzqm](https://github.com/wlyzqm) |
-| 当前版本 | `0.1.6` |
-| 已验证 DSH | `0.2.1-rc.2`、`0.2.1-rc.5`、`0.2.2-rc.5`、`0.3.0-rc.3` |
+| 当前版本 | `0.1.7` |
+| 已验证 DSH | `0.2.1-rc.2`、`0.2.1-rc.5`、`0.2.2-rc.5`、`0.3.0-rc.3`、`0.3.0-rc.4` |
 | Node.js | 22 或更高版本 |
 | 许可证 | [MIT](./LICENSE) |
 
@@ -28,7 +28,7 @@ GitHub 来源安装流程已在另一台运行 Node.js 24 的独立服务器上�
 
 源码直接包含运行所需的 JavaScript，没有第三方运行依赖，不需要 `prepare`、编译或发布到 npm。`dsh plugin` 需要其安装方式提供 pnpm；具体要求见[官方打包与安装教程](https://deepseek-harness.github.io/deepseek-harness/en/develop/basic/publish)。
 
-`engines.dsh` 保留原有 0.2.x 范围，并单独加入已验证的 `0.3.0-rc.3`（`>=0.2.1-rc.2 <0.3.0-0 || 0.3.0-rc.3`）。其他 0.3 版本不在声明范围内。
+`engines.dsh` 保留原有 0.2.x 范围，并精确声明已验证的 `0.3.0-rc.3` 和 `0.3.0-rc.4`（`>=0.2.1-rc.2 <0.3.0-0 || 0.3.0-rc.3 || 0.3.0-rc.4`）。其他 0.3 版本不在声明范围内。
 
 ## 适用场景
 
@@ -55,7 +55,7 @@ GitHub 来源安装流程已在另一台运行 Node.js 24 的独立服务器上�
 
 ## 代理与认证
 
-代理需要允许同源 HTTPS GET/POST，读超时应大于 20 秒。DSH `0.3.0-rc.3` 请使用本插件 `0.1.6` 或更新版本；Nginx 无需启用上游 TCP 连接复用。反代继续指向原 DSH Web 端口，不需要开放新端口。部署者如有更短的代理超时，可以调整 `host.js` 的 `pollMs` 默认值并重启。
+代理需要允许同源 HTTPS GET/POST，读超时应大于 20 秒。DSH `0.3.0-rc.3` 请使用本插件 `0.1.6` 或更新版本，DSH `0.3.0-rc.4` 请使用 `0.1.7` 或更新版本；Nginx 无需启用上游 TCP 连接复用。反代继续指向原 DSH Web 端口，不需要开放新端口。部署者如有更短的代理超时，可以调整 `host.js` 的 `pollMs` 默认值并重启。
 
 DSH 0.3 由 WebServer 逐请求认证；创建 HTTP 会话时以会话的取消信号向宿主登记同一个已认证 Peer，不绑定某条代理 TCP 连接。关闭、空闲回收或卸载会解除登记，宿主撤销 Peer 时仍会立即关闭传输会话。DSH 0.2 保留原有 admission 路径。后续请求仍检查同一个 Peer、认证 Cookie 和 Host，只有 sessionId 而没有有效认证不能访问。插件不会设置 `ownsHost`，也不会新增 localhost 免密规则。
 

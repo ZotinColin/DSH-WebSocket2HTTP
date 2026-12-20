@@ -129,3 +129,14 @@ printf 'DSH_HTTP_%s\n' 'DUPLEX_OK'
 DSH 的 WebServer 仍对每个请求运行认证。插件用 [Connection 的公开请求事实接口](https://github.com/deepseek-ai/deepseek-harness/blob/dsh-v0.3.0-rc.3/packages/client/connection/src/rpc.ts#L97-L118) 为 `/open` 重新验证完全相同的请求事实，并使用会话的取消信号作为逻辑承载，不传入 TCP Socket；只有两次认证得到同一个 Peer 时才创建会话。已验证的原生 Token Provider [跟踪该信号](https://github.com/deepseek-ai/deepseek-harness/blob/dsh-v0.3.0-rc.3/packages/host/authentication-token/src/login-peers.ts#L103-L129)，即使代理 TCP 关闭也保留原 Peer。显式关闭、正常的 65 秒空闲清理或插件卸载都会解除登记；凭证撤销仍由宿主杀掉 Peer，插件关闭轮询和逻辑流。后续请求必须重新通过认证，并匹配该 Peer、Cookie 与 Host；不会用 sessionId 代替鉴权。
 
 32 项 Node 测试通过，包含真实 Node HTTP 反代的不复用 TCP、原 Peer 保留、逻辑承载释放、认证拒绝和既有传输回归。同配置下另用官方 DSH `0.2.2-rc.5` 验证旧路径：登录后脚本和 open/send/poll 均为 200，活跃 5 条流，失败数和 WebSocket 构造数为 0。
+
+## 0.1.7 DSH 0.3.0-rc.4 回归
+
+以官方 npm 的 `0.3.0-rc.4`（`latest` 与 `next`）及 `0.3.0-rc.3`、启动认证插件 `0.1.18`、Nginx `1.26.3` 和 Chromium 复测。Nginx 到 DSH 使用 HTTP/1.0 与 `Connection: close`，不复用上游 TCP。两版均以普通 DSH CLI 流程安装插件，不使用兼容豁免。
+
+- 独立上游连接上的 `open/send/poll` 均为 HTTP 200，收到原生在线事件。Chromium 禁用 WebSocket 后维持 8 条原生流，WebSocket 构造数为 0。
+- 原生终端收到快照、输入确认和实际输出；关闭 HTTP 会话后，不刷新页面即换用新会话 ID 并恢复订阅。
+- 独立登录仍不能使用对方的会话；原生设备撤销关闭原 Peer，后续请求返回 401，另一设备继续在线。启动认证插件退出后受保护请求同样返回 401。
+- 同配置用 `0.2.2-rc.5` 回归：浏览器活跃 4 条原生流，收到事件，传输请求均为 200，WebSocket 构造数为 0。另有 32 项 Node 自动测试通过。
+
+本次仅扩展版本声明及更新版本元数据，不改变传输或鉴权逻辑。
