@@ -1,7 +1,7 @@
 import { createHash, randomBytes } from 'node:crypto';
 
 export const BASE = '/api/http-transport';
-const VERSION = '0.1.7';
+const VERSION = '0.1.8';
 const BODY_LIMIT = 1024 * 1024;
 const QUEUE_LIMIT = 2 * 1024 * 1024;
 const FRAME_LIMIT = 32 * 1024 * 1024;

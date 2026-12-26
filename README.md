@@ -8,9 +8,9 @@ WebSocket-to-HTTP long polling for the native DeepSeek Harness Web GUI. One poll
 | --- | --- |
 | 显示名称 | WebSocket 转 HTTP |
 | 插件 ID／组件 ID | `dsh-websocket2http` |
-| 作者 | [ZotinColin／wlyzqm](https://github.com/wlyzqm) |
-| 当前版本 | `0.1.7` |
-| 已验证 DSH | `0.2.1-rc.2`、`0.2.1-rc.5`、`0.2.2-rc.5`、`0.3.0-rc.3`、`0.3.0-rc.4` |
+| 作者 | [ZotinColin](https://github.com/ZotinColin) |
+| 当前版本 | `0.1.8` |
+| 已验证 DSH | `0.2.1-rc.2`、`0.2.1-rc.5`、`0.2.2-rc.5`、`0.3.0-rc.3`、`0.3.0-rc.4`、`0.3.0-rc.5`、`0.4.0-alpha.1`（原生认证） |
 | Node.js | 22 或更高版本 |
 | 许可证 | [MIT](./LICENSE) |
 
@@ -19,16 +19,18 @@ WebSocket-to-HTTP long polling for the native DeepSeek Harness Web GUI. One poll
 在安装了 DSH 的机器上运行：
 
 ```bash
-dsh plugin --profile web add github:wlyzqm/DSH-WebSocket2HTTP#main
+dsh plugin --profile web add github:ZotinColin/DSH-WebSocket2HTTP#main
 ```
 
-已有安装也可用同一命令更新。安装或更新后重启正在运行的 DSH Web 服务，再刷新浏览器。使用其他 profile 时，将 `web` 换成对应名称。直接安装开发分支可使用 `github:wlyzqm/DSH-WebSocket2HTTP`。
+已有安装也可用同一命令更新。安装或更新后重启正在运行的 DSH Web 服务，再刷新浏览器。使用其他 profile 时，将 `web` 换成对应名称。直接安装开发分支可使用 `github:ZotinColin/DSH-WebSocket2HTTP`。
 
 GitHub 来源安装流程已在另一台运行 Node.js 24 的独立服务器上验证（记录基于 v0.1.1）；见[GitHub 在线安装验收记录](./docs/GITHUB-INSTALL-VERIFICATION.md)。
 
 源码直接包含运行所需的 JavaScript，没有第三方运行依赖，不需要 `prepare`、编译或发布到 npm。`dsh plugin` 需要其安装方式提供 pnpm；具体要求见[官方打包与安装教程](https://deepseek-harness.github.io/deepseek-harness/en/develop/basic/publish)。
 
-`engines.dsh` 保留原有 0.2.x 范围，并精确声明已验证的 `0.3.0-rc.3` 和 `0.3.0-rc.4`（`>=0.2.1-rc.2 <0.3.0-0 || 0.3.0-rc.3 || 0.3.0-rc.4`）。其他 0.3 版本不在声明范围内。
+`engines.dsh` 保留原有 0.2.x 范围，并精确声明已验证的 `0.3.0-rc.3`、`0.3.0-rc.4`、`0.3.0-rc.5` 和 `0.4.0-alpha.1`（`>=0.2.1-rc.2 <0.3.0-0 || 0.3.0-rc.3 || 0.3.0-rc.4 || 0.3.0-rc.5 || 0.4.0-alpha.1`）。其他 0.3 或 0.4 版本不在声明范围内。
+
+**0.4.0-alpha.1 注意：** 已验证 DSH 自带的启动令牌与签名 Cookie 认证。`dsh-web-startup-auth@0.1.18` 的兼容声明明确排除此 Alpha，原生 CLI 拒绝安装；不要为此启用兼容豁免。使用该第三方登录插件的部署须等其适配，不能据此推断组合兼容。
 
 ## 适用场景
 
@@ -55,9 +57,9 @@ GitHub 来源安装流程已在另一台运行 Node.js 24 的独立服务器上�
 
 ## 代理与认证
 
-代理需要允许同源 HTTPS GET/POST，读超时应大于 20 秒。DSH `0.3.0-rc.3` 请使用本插件 `0.1.6` 或更新版本，DSH `0.3.0-rc.4` 请使用 `0.1.7` 或更新版本；Nginx 无需启用上游 TCP 连接复用。反代继续指向原 DSH Web 端口，不需要开放新端口。部署者如有更短的代理超时，可以调整 `host.js` 的 `pollMs` 默认值并重启。
+代理需要允许同源 HTTPS GET/POST，读超时应大于 20 秒。DSH `0.3.0-rc.3` 请使用本插件 `0.1.6` 或更新版本，DSH `0.3.0-rc.4` 请使用 `0.1.7` 或更新版本，`0.3.0-rc.5` 及 `0.4.0-alpha.1`（原生认证）请使用 `0.1.8` 或更新版本；Nginx 无需启用上游 TCP 连接复用。反代继续指向原 DSH Web 端口，不需要开放新端口。部署者如有更短的代理超时，可以调整 `host.js` 的 `pollMs` 默认值并重启。
 
-DSH 0.3 由 WebServer 逐请求认证；创建 HTTP 会话时以会话的取消信号向宿主登记同一个已认证 Peer，不绑定某条代理 TCP 连接。关闭、空闲回收或卸载会解除登记，宿主撤销 Peer 时仍会立即关闭传输会话。DSH 0.2 保留原有 admission 路径。后续请求仍检查同一个 Peer、认证 Cookie 和 Host，只有 sessionId 而没有有效认证不能访问。插件不会设置 `ownsHost`，也不会新增 localhost 免密规则。
+DSH 0.3 和已验证的 0.4 Alpha 由 WebServer 逐请求认证；创建 HTTP 会话时以会话的取消信号向宿主登记同一个已认证 Peer，不绑定某条代理 TCP 连接。关闭、空闲回收或卸载会解除登记，宿主撤销 Peer 时仍会立即关闭传输会话。DSH 0.2 保留原有 admission 路径。后续请求仍检查同一个 Peer、认证 Cookie 和 Host，只有 sessionId 而没有有效认证不能访问。插件不会设置 `ownsHost`，也不会新增 localhost 免密规则。
 
 HTTP 后端经 HTTPS 反代时，建议按[官方公网部署要求](https://github.com/deepseek-ai/deepseek-harness/blob/master/docs/user/guide/public-deployments.md)配置来源与 Cookie，并避免把含启动令牌的 URL 写入访问日志。
 
@@ -74,7 +76,7 @@ __DSH_HTTP_TRANSPORT__.snapshot()
 ## 本地开发与测试
 
 ```bash
-git clone https://github.com/wlyzqm/DSH-WebSocket2HTTP.git
+git clone https://github.com/ZotinColin/DSH-WebSocket2HTTP.git
 cd DSH-WebSocket2HTTP
 npm test
 dsh plugin --profile web add "link:$PWD"
