@@ -9,8 +9,8 @@ WebSocket-to-HTTP long polling for the native DeepSeek Harness Web GUI. One poll
 | 显示名称 | WebSocket 转 HTTP |
 | 插件 ID／组件 ID | `dsh-websocket2http` |
 | 作者 | [ZotinColin](https://github.com/ZotinColin) |
-| 当前版本 | `0.1.8` |
-| 已验证 DSH | `0.2.1-rc.2`、`0.2.1-rc.5`、`0.2.2-rc.5`、`0.3.0-rc.3`、`0.3.0-rc.4`、`0.3.0-rc.5`、`0.4.0-alpha.1`（原生认证） |
+| 当前版本 | `0.1.9` |
+| 已验证 DSH | `0.2.1-rc.2`、`0.2.1-rc.5`、`0.2.2-rc.5`、`0.3.0-rc.3`、`0.3.0-rc.4`、`0.3.0-rc.5`、`0.4.0-alpha.1`、`0.4.0-alpha.3`、`0.4.0-rc.1`（0.4 均为原生认证） |
 | Node.js | 22 或更高版本 |
 | 许可证 | [MIT](./LICENSE) |
 
@@ -28,9 +28,9 @@ GitHub 来源安装流程已在另一台运行 Node.js 24 的独立服务器上�
 
 源码直接包含运行所需的 JavaScript，没有第三方运行依赖，不需要 `prepare`、编译或发布到 npm。`dsh plugin` 需要其安装方式提供 pnpm；具体要求见[官方打包与安装教程](https://deepseek-harness.github.io/deepseek-harness/en/develop/basic/publish)。
 
-`engines.dsh` 保留原有 0.2.x 范围，并精确声明已验证的 `0.3.0-rc.3`、`0.3.0-rc.4`、`0.3.0-rc.5` 和 `0.4.0-alpha.1`（`>=0.2.1-rc.2 <0.3.0-0 || 0.3.0-rc.3 || 0.3.0-rc.4 || 0.3.0-rc.5 || 0.4.0-alpha.1`）。其他 0.3 或 0.4 版本不在声明范围内。
+`engines.dsh` 保留原有 0.2.x 范围，并精确声明已验证的 `0.3.0-rc.3`、`0.3.0-rc.4`、`0.3.0-rc.5` 和 `0.4.0-alpha.1`、`0.4.0-alpha.3`、`0.4.0-rc.1`（`>=0.2.1-rc.2 <0.3.0-0 || 0.3.0-rc.3 || 0.3.0-rc.4 || 0.3.0-rc.5 || 0.4.0-alpha.1 || 0.4.0-alpha.3 || 0.4.0-rc.1`）。其他 0.3 或 0.4 版本不在声明范围内。
 
-**0.4.0-alpha.1 注意：** 已验证 DSH 自带的启动令牌与签名 Cookie 认证。`dsh-web-startup-auth@0.1.18` 的兼容声明明确排除此 Alpha，原生 CLI 拒绝安装；不要为此启用兼容豁免。使用该第三方登录插件的部署须等其适配，不能据此推断组合兼容。
+**DSH 0.4 注意：** 已验证 DSH 自带的启动令牌与签名 Cookie 认证。启动认证插件 `dsh-web-startup-auth` 的当前发布版 `0.2.2` 仍声明 `>=0.1.7-rc.1 <0.4.0-0`，不包含任何 0.4 预发布版；不要为此启用兼容豁免。使用该第三方登录插件的部署须等其适配，不能据此推断组合兼容。
 
 ## 适用场景
 
@@ -57,9 +57,9 @@ GitHub 来源安装流程已在另一台运行 Node.js 24 的独立服务器上�
 
 ## 代理与认证
 
-代理需要允许同源 HTTPS GET/POST，读超时应大于 20 秒。DSH `0.3.0-rc.3` 请使用本插件 `0.1.6` 或更新版本，DSH `0.3.0-rc.4` 请使用 `0.1.7` 或更新版本，`0.3.0-rc.5` 及 `0.4.0-alpha.1`（原生认证）请使用 `0.1.8` 或更新版本；Nginx 无需启用上游 TCP 连接复用。反代继续指向原 DSH Web 端口，不需要开放新端口。部署者如有更短的代理超时，可以调整 `host.js` 的 `pollMs` 默认值并重启。
+代理需要允许同源 HTTPS GET/POST，读超时应大于 20 秒。DSH `0.3.0-rc.3` 请使用本插件 `0.1.6` 或更新版本，DSH `0.3.0-rc.4` 请使用 `0.1.7` 或更新版本，`0.3.0-rc.5` 及 `0.4.0-alpha.1`（原生认证）请使用 `0.1.8` 或更新版本，`0.4.0-alpha.3`、`0.4.0-rc.1`（原生认证）请使用 `0.1.9` 或更新版本；Nginx 无需启用上游 TCP 连接复用。反代继续指向原 DSH Web 端口，不需要开放新端口。部署者如有更短的代理超时，可以调整 `host.js` 的 `pollMs` 默认值并重启。
 
-DSH 0.3 和已验证的 0.4 Alpha 由 WebServer 逐请求认证；创建 HTTP 会话时以会话的取消信号向宿主登记同一个已认证 Peer，不绑定某条代理 TCP 连接。关闭、空闲回收或卸载会解除登记，宿主撤销 Peer 时仍会立即关闭传输会话。DSH 0.2 保留原有 admission 路径。后续请求仍检查同一个 Peer、认证 Cookie 和 Host，只有 sessionId 而没有有效认证不能访问。插件不会设置 `ownsHost`，也不会新增 localhost 免密规则。
+DSH 0.3 和已验证的 0.4 预发布版由 WebServer 逐请求认证；创建 HTTP 会话时以会话的取消信号向宿主登记同一个已认证 Peer，不绑定某条代理 TCP 连接。关闭、空闲回收或卸载会解除登记，宿主撤销 Peer 时仍会立即关闭传输会话。DSH 0.2 保留原有 admission 路径。后续请求仍检查同一个 Peer、认证 Cookie 和 Host，只有 sessionId 而没有有效认证不能访问。插件不会设置 `ownsHost`，也不会新增 localhost 免密规则。
 
 HTTP 后端经 HTTPS 反代时，建议按[官方公网部署要求](https://github.com/deepseek-ai/deepseek-harness/blob/master/docs/user/guide/public-deployments.md)配置来源与 Cookie，并避免把含启动令牌的 URL 写入访问日志。
 
@@ -84,7 +84,7 @@ dsh plugin --profile web add "link:$PWD"
 
 修改后重启 DSH，再刷新页面。测试使用 Node 内置测试框架和虚拟或本机 HTTP 服务，无需模型凭证。
 
-当前通过 32 项自动测试，包括 3 MiB 快照、黑洞请求超时和不复用上游连接的反代回归。另在独立环境用 Nginx 和禁用 WebSocket 的 Chromium 验证了 DSH 0.3 的真实终端双向传输和重连。详见[验收说明](./docs/VERIFICATION.md)。模型回复没有作为此次验收的一部分。
+当前通过 32 项自动测试，包括 3 MiB 快照、黑洞请求超时和不复用上游连接的反代回归。另在独立环境用 Nginx 和禁用 WebSocket 的 Chromium 验证了 DSH 0.3 及已声明的 0.4 预发布版的真实终端双向传输和重连。详见[验收说明](./docs/VERIFICATION.md)。模型回复没有作为此次验收的一部分。
 
 ## 停用或卸载
 
